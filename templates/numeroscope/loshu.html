@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% comment %} {% load static %} {% endcomment %}
+{% load custom_tags %}
+
+{% block title %}Numerology Input{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    {% if user.is_authenticated %}
+        <div class="text-center mb-4">
+            <a href="{% url 'saved_numeroscopes' %}" class="btn btn-success">Saved Numeroscopes</a>
+        </div>
+    {% else %}
+     <div class="text-center mb-4">
+            <a href="{% url 'saved_numeroscopes' %}" class="btn btn-success">Saved Numeroscopes</a>
+        </div>
+    {% endif %}
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">Enter Your Details</h3>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="{{ form.name.id_for_label }}" class="form-label">{{ form.name.label }}</label>
+                            {{ form.name|add_class:"form-control" }}
+                        </div>
+                        <div class="mb-3">
+                            <label for="{{ form.dob.id_for_label }}" class="form-label">{{ form.dob.label }}</label>
+                            {{ form.dob|add_class:"form-control" }}
+                        </div>
+                        <div class="mb-3">
+                            <label for="{{ form.gender.id_for_label }}" class="form-label">{{ form.gender.label }}</label>
+                            {{ form.gender|add_class:"form-control" }}
+                        </div>
+                        <div class="mb-3">
+                            <label for="{{ form.mobile.id_for_label }}" class="form-label">{{ form.mobile.label }}</label>
+                            {{ form.mobile|add_class:"form-control" }}
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Calculate Numerology</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

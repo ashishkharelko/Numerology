@@ -1,0 +1,1044 @@
+{% extends 'base.html' %}
+{% load custom_tags %}
+{% load static %}
+
+{% block title %}Numerology Results{% endblock %}
+{% block style %}
+.fixed-cell {
+        width: 120px;
+        height: 120px;
+        min-width: 75px;
+        min-height: 75px;
+        max-width: 150px;
+        max-height: 150px;
+    }
+    .fixed-grid {
+        table-layout: fixed;
+    }
+{% endblock style %}
+{% block content %}
+
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h3 class="mb-0">Numerology Results for {{ result.name }}</h3>
+            </div>
+<div><a href="{% url 'index' %}" class="btn btn-primary mt-4 p-3">Calculate Another</a></div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-5" style="font-size: 1.4em;">
+                        <h2 class="text-primary">Personal Details</h2>
+                        <p><strong>Name    : &nbsp;&nbsp;</strong> <span class="fw-bold text-primary">{{ result.name }}</span></p>
+                        <p><strong>Date of Birth    : &nbsp;&nbsp;</strong> <span class="fw-bold text-primary">{{ result.dob }}</span></p>
+                        <p><strong>Gender    : &nbsp;&nbsp;</strong> <span class="fw-bold text-primary">{{ result.gender }}</span></p>
+                    </div>
+                    <div class="col-md-7" style="font-size: 1.3em;">
+                        <h2 class="text-success">Numerology Numbers</h2>
+                        <p>
+                            <strong>Personality / Primary / Driver Number / मूलांक   : &nbsp;&nbsp;</strong>
+                            <span class="fw-bold text-success">{{ result.primary_number }}</span>
+                            {% if not result.primary_in_grid %}
+                                <span class="text-danger fw-bold">(Not shown/added in grid)</span>
+                            {% endif %}
+                        </p>
+                        <p><strong>Destiny / Secondary / Conductor Number / भाग्यांक   : &nbsp;&nbsp;</strong> <span class="fw-bold text-success">{{ result.secondary_number }}</span></p>
+                        <p><strong>Name Number   : &nbsp;&nbsp;</strong> <span class="fw-bold text-success">{{ result.destiny_number }}</span></p>
+                        <p><strong>Kua Number   : &nbsp;&nbsp;</strong> <span class="fw-bold text-success">{{ result.kua_number }}</span></p>
+                    </div>
+                </div>
+                
+                <h4 class="mt-4">Lo Shu Grid</h4>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="text-center text-primary">Reference Grid with Name of Planes and Element of Numbers</h5>
+                        <table class="table table-bordered text-center table-secondary" style="width: 100%; margin: 0 auto; border-width:5px; border-style:dotted; border-color:blue;">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th class="text-danger">Thought</th>
+                                    <th class="text-primary">Will</th>
+                                    <th class="text-success">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="fw-bold text-danger">Intelligence</td>
+                                    <td>4 <br> Wood</td>
+                                    <td>9 <br>Fire</td>
+                                    <td>2 <br>Earth</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-primary">Emotional</td>
+                                    <td>3 <br> Wood</td>
+                                    <td>5 <br>Earth</td>
+                                    <td>7 <br>Metal (Silver)</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-success">Practical</td>
+                                    <td>8 <br>Earth</td>
+                                    <td>1 <br>Water</td>
+                                    <td>6 <br>Metal (Gold)</td>
+                                </tr>
+                                <tr class="table-success">
+                                    <td>Lottery-1</td>
+                                    <td colspan="3">4-5-6</td>
+                                </tr>
+                                <tr class="table-warning">
+                                    <td>Lottery-2</td>
+                                    <td colspan="3">8-5-2</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="text-center text-danger fw-bold">Your Numeroscope (Lo Shu Grid)</h5>
+                        <table class="table table-bordered text-center table-warning fixed-grid" style="width: 225px; margin: 0 auto; border-width:5px; border-style:dashed; border-color:red;">
+                            <tr>
+                                <td class="text-center align-middle fixed-cell" style="font-size: 1.5em; font-weight: bold;">
+                                    {% with cell=result.loshu_grid.0.0 %}
+                                        {% if cell %}
+                                            {% with has_primary=result.primary_in_grid|yesno:"True,False" has_secondary=cell|has_number:result.secondary_number has_kua=cell|has_number:result.kua_number %}
+                                                {% if has_primary == "True" and cell|has_number:result.primary_number %}
+                                                    <sup class="text-danger fw-bold">(P)</sup>
+                                                {% endif %}
+                                                {% if has_secondary %}
+                                                    <sup class="text-primary fw-bold">(S)</sup>
+                                                {% endif %}
+                                                {% if has_kua %}
+                                                    <sup class="text-success fw-bold">(K)</sup>
+                                                {% endif %}
+                                                {{ cell|add_spaces }}
+                                            {% endwith %}
+                                        {% else %}
+                                            {{ cell|add_spaces }}
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td class="text-center align-middle fixed-cell" style="font-size: 1.5em; font-weight: bold;">
+                                    {% with cell=result.loshu_grid.0.1 %}
+                                        {% if cell %}
+                                            {% with has_primary=result.primary_in_grid|yesno:"True,False" has_secondary=cell|has_number:result.secondary_number has_kua=cell|has_number:result.kua_number %}
+                                                {% if has_primary == "True" and cell|has_number:result.primary_number %}
+                                                    <sup class="text-danger fw-bold">(P)</sup>
+                                                {% endif %}
+                                                {% if has_secondary %}
+                                                    <sup class="text-primary fw-bold">(S)</sup>
+                                                {% endif %}
+                                                {% if has_kua %}
+                                                    <sup class="text-success fw-bold">(K)</sup>
+                                                {% endif %}
+                                                {{ cell|add_spaces }}
+                                            {% endwith %}
+                                        {% else %}
+                                            {{ cell|add_spaces }}
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td class="text-center align-middle fixed-cell" style="font-size: 1.5em; font-weight: bold;">
+                                    {% with cell=result.loshu_grid.0.2 %}
+                                        {% if cell %}
+                                            {% with has_primary=result.primary_in_grid|yesno:"True,False" has_secondary=cell|has_number:result.secondary_number has_kua=cell|has_number:result.kua_number %}
+                                                {% if has_primary == "True" and cell|has_number:result.primary_number %}
+                                                    <sup class="text-danger fw-bold">(P)</sup>
+                                                {% endif %}
+                                                {% if has_secondary %}
+                                                    <sup class="text-primary fw-bold">(S)</sup>
+                                                {% endif %}
+                                                {% if has_kua %}
+                                                    <sup class="text-success fw-bold">(K)</sup>
+                                                {% endif %}
+                                                {{ cell|add_spaces }}
+                                            {% endwith %}
+                                        {% else %}
+                                            {{ cell|add_spaces }}
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center align-middle fixed-cell" style="font-size: 1.5em; font-weight: bold;">
+                                    {% with cell=result.loshu_grid.1.0 %}
+                                        {% if cell %}
+                                            {% with has_primary=result.primary_in_grid|yesno:"True,False" has_secondary=cell|has_number:result.secondary_number has_kua=cell|has_number:result.kua_number %}
+                                                {% if has_primary == "True" and cell|has_number:result.primary_number %}
+                                                    <sup class="text-danger fw-bold">(P)</sup>
+                                                {% endif %}
+                                                {% if has_secondary %}
+                                                    <sup class="text-primary fw-bold">(S)</sup>
+                                                {% endif %}
+                                                {% if has_kua %}
+                                                    <sup class="text-success fw-bold">(K)</sup>
+                                                {% endif %}
+                                                {{ cell|add_spaces }}
+                                            {% endwith %}
+                                        {% else %}
+                                            {{ cell|add_spaces }}
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td class="text-center align-middle fixed-cell" style="font-size: 1.5em; font-weight: bold;">
+                                    {% with cell=result.loshu_grid.1.1 %}
+                                        {% if cell %}
+                                            {% with has_primary=result.primary_in_grid|yesno:"True,False" has_secondary=cell|has_number:result.secondary_number has_kua=cell|has_number:result.kua_number %}
+                                                {% if has_primary == "True" and cell|has_number:result.primary_number %}
+                                                    <sup class="text-danger fw-bold">(P)</sup>
+                                                {% endif %}
+                                                {% if has_secondary %}
+                                                    <sup class="text-primary fw-bold">(S)</sup>
+                                                {% endif %}
+                                                {% if has_kua %}
+                                                    <sup class="text-success fw-bold">(K)</sup>
+                                                {% endif %}
+                                                {{ cell|add_spaces }}
+                                            {% endwith %}
+                                        {% else %}
+                                            {{ cell|add_spaces }}
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td class="text-center align-middle fixed-cell" style="font-size: 1.5em; font-weight: bold;">
+                                    {% with cell=result.loshu_grid.1.2 %}
+                                        {% if cell %}
+                                            {% with has_primary=result.primary_in_grid|yesno:"True,False" has_secondary=cell|has_number:result.secondary_number has_kua=cell|has_number:result.kua_number %}
+                                                {% if has_primary == "True" and cell|has_number:result.primary_number %}
+                                                    <sup class="text-danger fw-bold">(P)</sup>
+                                                {% endif %}
+                                                {% if has_secondary %}
+                                                    <sup class="text-primary fw-bold">(S)</sup>
+                                                {% endif %}
+                                                {% if has_kua %}
+                                                    <sup class="text-success fw-bold">(K)</sup>
+                                                {% endif %}
+                                                {{ cell|add_spaces }}
+                                            {% endwith %}
+                                        {% else %}
+                                            {{ cell|add_spaces }}
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center align-middle fixed-cell" style="font-size: 1.5em; font-weight: bold;">
+                                    {% with cell=result.loshu_grid.2.0 %}
+                                        {% if cell %}
+                                            {% with has_primary=result.primary_in_grid|yesno:"True,False" has_secondary=cell|has_number:result.secondary_number has_kua=cell|has_number:result.kua_number %}
+                                                {% if has_primary == "True" and cell|has_number:result.primary_number %}
+                                                    <sup class="text-danger fw-bold">(P)</sup>
+                                                {% endif %}
+                                                {% if has_secondary %}
+                                                    <sup class="text-primary fw-bold">(S)</sup>
+                                                {% endif %}
+                                                {% if has_kua %}
+                                                    <sup class="text-success fw-bold">(K)</sup>
+                                                {% endif %}
+                                                {{ cell|add_spaces }}
+                                            {% endwith %}
+                                        {% else %}
+                                            {{ cell|add_spaces }}
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td class="text-center align-middle fixed-cell" style="font-size: 1.5em; font-weight: bold;">
+                                    {% with cell=result.loshu_grid.2.1 %}
+                                        {% if cell %}
+                                            {% with has_primary=result.primary_in_grid|yesno:"True,False" has_secondary=cell|has_number:result.secondary_number has_kua=cell|has_number:result.kua_number %}
+                                                {% if has_primary == "True" and cell|has_number:result.primary_number %}
+                                                    <sup class="text-danger fw-bold">(P)</sup>
+                                                {% endif %}
+                                                {% if has_secondary %}
+                                                    <sup class="text-primary fw-bold">(S)</sup>
+                                                {% endif %}
+                                                {% if has_kua %}
+                                                    <sup class="text-success fw-bold">(K)</sup>
+                                                {% endif %}
+                                                {{ cell|add_spaces }}
+                                            {% endwith %}
+                                        {% else %}
+                                            {{ cell|add_spaces }}
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td class="text-center align-middle fixed-cell" style="font-size: 1.5em;">
+                                    {% with cell=result.loshu_grid.2.2 %}
+                                        {% if cell %}
+                                            {% with has_primary=result.primary_in_grid|yesno:"True,False" has_secondary=cell|has_number:result.secondary_number has_kua=cell|has_number:result.kua_number %}
+                                                {% if has_primary == "True" and cell|has_number:result.primary_number %}
+                                                    <sup class="text-danger fw-bold">(P)</sup>
+                                                {% endif %}
+                                                {% if has_secondary %}
+                                                    <sup class="text-primary fw-bold">(S)</sup>
+                                                {% endif %}
+                                                {% if has_kua %}
+                                                    <sup class="text-success fw-bold">(K)</sup>
+                                                {% endif %}
+                                                {{ cell|add_spaces }}
+                                            {% endwith %}
+                                        {% else %}
+                                            {{ cell|add_spaces }}
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Mobile Number Analysis -->
+                <h4 class="mt-4">Mobile Number Analysis</h4>
+                {% if result.mobile_results %}
+                    {% for mobile in result.mobile_results %}
+                        <h5>Mobile Number: {{ mobile.number }}</h5>
+                        {% if mobile.valid %}
+                            <table class="table table-bordered table-striped table-info text-center">
+                                <thead>
+                                    <tr>
+                                        <th>Number (Highlighted)</th>
+                                        <th>Compound Sum</th>
+                                        <th>Final Sum</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>{{ mobile.highlighted|safe }}</td>
+                                        <td>{{ mobile.compound_sum }}</td>
+                                        <td>{{ mobile.final_sum }}</td>
+                                        <td>{{ mobile.marker|default:"Neutral" }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            {% if mobile.combinations %}
+                                <h6>Combination Details</h6>
+                                <table class="table table-bordered table-striped table-info text-left">
+                                    <thead>
+                                        <tr>
+                                            <th>Sequence</th>
+                                            <th>Planets</th>
+                                            <th>Meaning</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for combo in mobile.combinations %}
+                                            <tr>
+                                                <td>{{ combo.sequence }}</td>
+                                                <td>{{ combo.planets }}</td>
+                                                <td>{{ combo.meaning }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            {% else %}
+                                <p>No combinations found in dictionary.</p>
+                            {% endif %}
+                        {% else %}
+                            <p class="text-danger">{{ mobile.error }}</p>
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <p>No mobile number provided.</p>
+                {% endif %}
+
+                <!-- Calculations Section -->
+                <h4 class="mt-4 text-center text-success">Numerology Calculations</h4>
+                <h5>Primary Number Calculation</h5>
+                <table class="table table-bordered table-striped table-success">
+                    <thead>
+                        <tr>
+                            <th>Step</th>
+                            <th>Description</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for step in result.primary_steps %}
+                        <tr>
+                            <td>{{ step.step }}</td>
+                            <td>{{ step.description }}</td>
+                            <td>{{ step.result|default:"" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3">No calculation steps available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <h5>Secondary Number Calculation</h5>
+                <table class="table table-bordered table-striped table-danger">
+                    <thead>
+                        <tr>
+                            <th>Step</th>
+                            <th>Description</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for step in result.secondary_steps %}
+                        <tr>
+                            <td>{{ step.step }}</td>
+                            <td>{{ step.description }}</td>
+                            <td>{{ step.result|default:"" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3">No calculation steps available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <h5>Kua Number Calculation</h5>
+                <table class="table table-bordered table-striped table-warning">
+                    <thead>
+                        <tr>
+                            <th>Step</th>
+                            <th>Description</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for step in result.kua_steps %}
+                        <tr>
+                            <td>{{ step.step }}</td>
+                            <td>{{ step.description }}</td>
+                            <td>{{ step.result|default:"" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3">No calculation steps available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <h5>Name Number Calculation</h5>
+                <table class="table table-bordered table-striped table-primary">
+                    <thead>
+                        <tr>
+                            <th>Step</th>
+                            <th>Description</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for step in result.destiny_steps %}
+                        <tr>
+                            <td>{{ step.step }}</td>
+                            <td>{{ step.description }}</td>
+                            <td>{{ step.result|default:"" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3">No calculation steps available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <h4 class="mt-4">Lo Shu Planes Analysis</h4>
+                <div class="row">
+                    <div class="col-md-5">
+                        <h5>Missing Numbers</h5>
+                        <table class="table table-bordered table-warning text-center table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Number</th>
+                                    <th>Element</th>
+                                    <th>Impact</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for num in result.missing_numbers %}
+                                <tr>
+                                    <td>{{ num }}</td>
+                                    <td>
+                                        {% if num == 1 %}Water
+                                        {% elif num == 2 or num == 5 or num == 8 %}Earth
+                                        {% elif num == 3 or num == 4 %}Wood
+                                        {% elif num == 6 or num == 7 %}Metal
+                                        {% elif num == 9 %}Fire
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if num == 1 %}Lack of intuition, communication issues
+                                        {% elif num == 2 %}Difficulty in relationships
+                                        {% elif num == 3 %}Lack of creativity
+                                        {% elif num == 4 %}Poor planning skills
+                                        {% elif num == 5 %}Stability problems
+                                        {% elif num == 6 %}Financial challenges
+                                        {% elif num == 7 %}Social difficulties
+                                        {% elif num == 8 %}Career obstacles
+                                        {% elif num == 9 %}Lack of passion
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3">No missing numbers</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-4">
+                        <h5>Repetitive Numbers</h5>
+                        <table class="table table-bordered table-striped table-success table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Number</th>
+                                    <th>Count</th>
+                                    <th>Significance</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-center">
+                                {% for num, count in result.repetitive_numbers.items %}
+                                <tr class="{% if count > 2 %}table-danger{% else %}table-warning{% endif %}">
+                                    <td>{{ num }}</td>
+                                    <td>{{ count }}</td>
+                                    <td>
+                                        {% if num == 1 %}Strong leadership
+                                        {% elif num == 2 %}Diplomatic nature
+                                        {% elif num == 3 %}Creative abilities
+                                        {% elif num == 4 %}Organizational skills
+                                        {% elif num == 5 %}Adaptability
+                                        {% elif num == 6 %}Responsibility
+                                        {% elif num == 7 %}Analytical mind
+                                        {% elif num == 8 %}Business acumen
+                                        {% elif num == 9 %}Humanitarian traits
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3">No repetitive numbers</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-3">
+                        <h5>Supporting Numbers</h5>
+                        <table class="table table-bordered table-striped table-success table-hover text-center">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>Missing</th>
+                                    <th>Supporting</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>9</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>5, 7</td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>5, 7</td>
+                                </tr>
+                                <tr>
+                                    <td>4</td>
+                                    <td>8</td>
+                                </tr>
+                                <tr>
+                                    <td>5</td>
+                                    <td>None</td>
+                                </tr>
+                                <tr>
+                                    <td>6</td>
+                                    <td>5</td>
+                                </tr>
+                                <tr>
+                                    <td>7</td>
+                                    <td>2, 3, 5</td>
+                                </tr>
+                                <tr>
+                                    <td>8</td>
+                                    <td>4</td>
+                                </tr>
+                                <tr>
+                                    <td>9</td>
+                                    <td>1</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <h4>Planes Status</h4>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <h5>Horizontal Planes</h5>
+                                <ul class="list-group">
+                                    <li class="list-group-item {% if '4' in result.loshu_grid.0|join:'.' and '9' in result.loshu_grid.0|join:'.' and '2' in result.loshu_grid.0|join:'.' %}list-group-item-success{% else %}list-group-item-warning{% endif %}">
+                                        <strong>Intelligence Plane (4-9-2) : </strong> {% if '4' in result.loshu_grid.0|join:'.' and '9' in result.loshu_grid.0|join:'.' and '2' in result.loshu_grid.0|join:'.' %}Complete{% else %}<strong>Incomplete</strong> (Missing: {% if '4' not in result.loshu_grid.0|join:'.' %}4{% endif %}{% if '9' not in result.loshu_grid.0|join:'.' %}9{% endif %}{% if '2' not in result.loshu_grid.0|join:'.' %}2{% endif %}){% endif %}
+                                    </li>
+                                    <li class="list-group-item {% if '3' in result.loshu_grid.1|join:'.' and '5' in result.loshu_grid.1|join:'.' and '7' in result.loshu_grid.1|join:'.' %}list-group-item-success{% else %}list-group-item-warning{% endif %}">
+                                        <strong>Emotional Plane (3-5-7) : </strong> {% if '3' in result.loshu_grid.1|join:'.' and '5' in result.loshu_grid.1|join:'.' and '7' in result.loshu_grid.1|join:'.' %}Complete{% else %}<strong>Incomplete</strong> (Missing: {% if '3' not in result.loshu_grid.1|join:'.' %}3{% endif %}{% if '5' not in result.loshu_grid.1|join:'.' %}5{% endif %}{% if '7' not in result.loshu_grid.1|join:'.' %}7{% endif %}){% endif %}
+                                    </li>
+                                    <li class="list-group-item {% if '8' in result.loshu_grid.2|join:'.' and '1' in result.loshu_grid.2|join:'.' and '6' in result.loshu_grid.2|join:'.' %}list-group-item-success{% else %}list-group-item-warning{% endif %}">
+                                        <strong>Practical Plane (8-1-6) : </strong> {% if '8' in result.loshu_grid.2|join:'.' and '1' in result.loshu_grid.2|join:'.' and '6' in result.loshu_grid.2|join:'.' %}Complete{% else %}<strong>Incomplete</strong> (Missing: {% if '8' not in result.loshu_grid.2|join:'.' %}8{% endif %}{% if '1' not in result.loshu_grid.2|join:'.' %}1{% endif %}{% if '6' not in result.loshu_grid.2|join:'.' %}6{% endif %}){% endif %}
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-md-4">
+                                <h5>Vertical Planes</h5>
+                                <ul class="list-group">
+                                    <li class="list-group-item {% if '4' in result.grid_col0 and '3' in result.grid_col0 and '8' in result.grid_col0 %}list-group-item-success{% else %}list-group-item-warning{% endif %}">
+                                        <strong>Thought Plane (4-3-8) : </strong> {% if '4' in result.grid_col0 and '3' in result.grid_col0 and '8' in result.grid_col0 %}Complete{% else %}<strong>Incomplete</strong> (Missing: {% if '4' not in result.grid_col0 %}4{% endif %}{% if '3' not in result.grid_col0 %}3{% endif %}{% if '8' not in result.grid_col0 %}8{% endif %}){% endif %}
+                                    </li>
+                                    <li class="list-group-item {% if '9' in result.grid_col1 and '5' in result.grid_col1 and '1' in result.grid_col1 %}list-group-item-success{% else %}list-group-item-warning{% endif %}">
+                                        <strong>Will Plane (9-5-1) : </strong>{% if '9' in result.grid_col1 and '5' in result.grid_col1 and '1' in result.grid_col1 %}Complete{% else %}<strong>Incomplete</strong> (Missing: {% if '9' not in result.grid_col1 %}9{% endif %}{% if '5' not in result.grid_col1 %}5{% endif %}{% if '1' not in result.grid_col1 %}1{% endif %}){% endif %}
+                                    </li>
+                                    <li class="list-group-item {% if '2' in result.grid_col2 and '7' in result.grid_col2 and '6' in result.grid_col2 %}list-group-item-success{% else %}list-group-item-warning{% endif %}">
+                                        <strong>Action Plane (2-7-6) : </strong> {% if '2' in result.grid_col2 and '7' in result.grid_col2 and '6' in result.grid_col2 %}Complete{% else %}<strong>Incomplete</strong> (Missing: {% if '2' not in result.grid_col2 %}2{% endif %}{% if '7' not in result.grid_col2 %}7{% endif %}{% if '6' not in result.grid_col2 %}6{% endif %}){% endif %}
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-md-4">
+                                <h5>Diagonal Planes</h5>
+                                <ul class="list-group">
+                                    <li class="list-group-item {% if '4' in result.loshu_grid.0.0 and '5' in result.loshu_grid.1.1 and '6' in result.loshu_grid.2.2 %}list-group-item-success{% else %}list-group-item-warning{% endif %}">
+                                        <strong>Lottery-1 (4-5-6) : </strong>{% if '4' in result.loshu_grid.0.0 and '5' in result.loshu_grid.1.1 and '6' in result.loshu_grid.2.2 %}Complete{% else %}<strong>Incomplete</strong> (Missing: {% if '4' not in result.loshu_grid.0.0 %}4{% endif %}{% if '5' not in result.loshu_grid.1.1 %}5{% endif %}{% if '6' not in result.loshu_grid.2.2 %}6{% endif %}){% endif %}
+                                    </li>
+                                    <li class="list-group-item {% if '8' in result.loshu_grid.2.0 and '5' in result.loshu_grid.1.1 and '2' in result.loshu_grid.0.2 %}list-group-item-success{% else %}list-group-item-warning{% endif %}">
+                                        <strong>Lottery-2 (8-5-2) : </strong>{% if '8' in result.loshu_grid.2.0 and '5' in result.loshu_grid.1.1 and '2' in result.loshu_grid.0.2 %}Complete{% else %}<strong>Incomplete</strong> (Missing: {% if '8' not in result.loshu_grid.2.0 %}8{% endif %}{% if '5' not in result.loshu_grid.1.1 %}5{% endif %}{% if '2' not in result.loshu_grid.0.2 %}2{% endif %}){% endif %}
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% comment %}  Start of Missing Numbers Table {% endcomment %}
+                <h4 class="mt-4">Missing Numbers in Your Numeroscope : Impact & Remedies</h4>
+                <table class="table table-bordered table-striped table-warning text-center">
+                    <thead>
+                        <tr>
+                            <th>Missing Number</th>
+                            <th>Impacts</th>
+                            <th>Remedies</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        {% if 1 in result.missing_numbers %}
+        <tr>
+            <td>1</td>
+            <td>
+                - Difficulty expressing self<br>
+                - Low willpower<br>
+                - Heart problems<br>
+                - Lacks ego/self-respect<br>
+                - Needs others' support
+            </td>
+            <td>
+                - Keep fountain/aquarium in north<br>
+                - Tie red thread on right wrist<br>
+                - Worship Surya Yantra<br>
+                
+            </td>
+        </tr>
+        {% endif %}
+        {% if 2 in result.missing_numbers %}
+        <tr>
+            <td>2</td>
+            <td>
+                - Lacks sensitivity, patience, intuition<br>
+                - Relationship/marriage problems<br>
+                - Family/income issues<br>
+                - Heart problems
+            </td>
+            <td>
+                - Hang mountain pictures in SW<br>
+                - Wear pearl/crystal mala<br>
+                - Drink water in silver glass<br>
+                - Keep silver swan toys<br>
+                - Offer water to Shivling<br>
+                - Donate rice or sugar
+            </td>
+        </tr>
+        {% endif %}
+        {% if 3 in result.missing_numbers %}
+        <tr>
+            <td>3</td>
+            <td>
+                - Lack of blessings from Guru<br>
+                - Poor logic and confidence<br>
+                - Underestimates self<br>
+                - Avoids creative work
+            </td>
+            <td>
+                - Place green plant scene in east<br>
+                - Wear Tulsi/5-Mukhi Rudraksha mala<br>
+                - Use wooden objects<br>
+                - Respect elders and teachers
+            </td>
+        </tr>
+        {% endif %}
+        {% if 4 in result.missing_numbers %}
+        <tr>
+            <td>4</td>
+            <td>
+                - Disorganized, lacks direction<br>
+                - Financial struggle (esp. age 42–48)<br>
+                - Prone to accidents<br>
+                - Stomach issues
+            </td>
+            <td>
+                - Wear Tulsi/5-Mukhi Rudraksha<br>
+                - Donate coconuts<br>
+                - Keep house clean<br>
+                - Place green plant in SE<br>
+                - Use wooden items
+            </td>
+        </tr>
+        {% endif %}
+        {% if 5 in result.missing_numbers %}
+        <tr>
+            <td>5</td>
+            <td>
+                - Financial losses, poor communication<br>
+                - Struggles till age 34<br>
+                - Avoids crowds, low curiosity<br>
+                - No house ownership<br>
+                - Poor goal setting
+            </td>
+            <td>
+                - Use quartz crystals<br>
+                - No electrical items in center<br>
+                - Place mountain poster (no water) in center
+            </td>
+        </tr>
+        {% endif %}
+        {% if 6 in result.missing_numbers %}
+        <tr>
+            <td>6</td>
+            <td>
+                - Family/marital issues<br>
+                - Hard work with no timely support<br>
+                - Financial & legal issues<br>
+                - No love for luxury
+            </td>
+            <td>
+                - Use metal/gold items<br>
+                - Respect women<br>
+                - Gift cosmetics to married women<br>
+                - Hang 6-rod gold wind chime in NW<br>
+                - Wear golden bracelet/watch<br>
+                - Wear yellow for important work
+            </td>
+        </tr>
+        {% endif %}
+        {% if 7 in result.missing_numbers %}
+        <tr>
+            <td>7</td>
+            <td>
+                - Disorganized & anxious<br>
+                - No spiritual interest<br>
+                - Poor independence<br>
+                - Difficulty having male child
+            </td>
+            <td>
+                - Wear silver bracelet/watch<br>
+                - Hang 7-rod silver chime in West<br>
+                - Help dogs<br>
+                - Wear white/light blue/green clothes
+            </td>
+        </tr>
+        {% endif %}
+        {% if 8 in result.missing_numbers %}
+        <tr>
+            <td>8</td>
+            <td>
+                - Poor decision-making<br>
+                - Financial carelessness<br>
+                - Life full of problems<br>
+                - Heart issues
+            </td>
+            <td>
+                - Respect humble people<br>
+                - Keep crystals in NE<br>
+                - Keep water Kalash in NE<br>
+                - Distribute salty food<br>
+                - Avoid non-veg on Saturdays<br>
+                - Fast on Saturdays
+            </td>
+        </tr>
+        {% endif %}
+        {% if 9 in result.missing_numbers %}
+        <tr>
+            <td>9</td>
+            <td>
+                - Lack of name and fame<br>
+                - Financial carelessness<br>
+                - Insensitive, impulsive<br>
+                - Leaves work incomplete
+            </td>
+            <td>
+                - Put fire pictures on wall<br>
+                - Use red bulb in South<br>
+                - Wear red thread<br>
+                - Visit Hanuman temple
+            </td>
+        </tr>
+        {% endif %}
+        {% if not result.missing_numbers %}
+        <tr>
+            <td colspan="3">No missing numbers</td>
+        </tr>
+        {% endif %}
+    </tbody>
+                </table>
+                {% comment %}  End of Missing Numbers Table {% endcomment %}
+{% comment %}  Start of Repetitive Numbers Table{% endcomment %}
+<h4 class="mt-4">Repeated Digits in your Numeroscope : Significance & Remedies</h4>
+<table class="table table-bordered table-striped table-info text-center">
+    <thead>
+        <tr>
+            <th>Digit</th>
+            <th>Element</th>
+            <th>Repetition Meaning</th>
+            <th>Effects</th>
+            <th>Remedies</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for num, count in result.repetitive_numbers.items %}
+        <tr>
+            <td>{{ num }}</td>
+            <td>
+                {% if num == 1 %}Water (Career, Planning)
+                {% elif num == 2 %}Earth (Relationships)
+                {% elif num == 3 %}Air (Creativity, Knowledge)
+                {% elif num == 4 %}Wood (Luck, Fortune)
+                {% elif num == 5 %}Earth (Mental, Emotional Balance)
+                {% elif num == 6 %}Metal (Wealth, Aesthetics)
+                {% elif num == 7 %}Metal (Spirituality, Finance)
+                {% elif num == 8 %}Earth (Fame, Justice)
+                {% elif num == 9 %}Fire (Reputation, Name)
+                {% endif %}
+            </td>
+            <td>
+                {% if num == 1 %}11: Balanced<br>111: Talkative or silent<br>1111+: Difficulty expressing emotions
+                {% elif num == 2 %}22: Intellectual, empathetic<br>222: Overly intuitive<br>2222+: Impulsive, introvert
+                {% elif num == 3 %}33: Creative, expressive<br>333: Anti-social<br>3333+: Fearful, dreamy
+                {% elif num == 4 %}44: Creative, managerial<br>444: Self-doubt<br>4444+: Labor over intellect
+                {% elif num == 5 %}55: Energetic, hardworking<br>555: Risk-taker<br>5555+: Accident-prone, impulsive
+                {% elif num == 6 %}66: Emotional, beauty-loving<br>666: Possessive, stressed<br>6666+: Emotionally weak
+                {% elif num == 7 %}77: Spiritual, problem solver<br>777: Loss, calm nature<br>7777+: Repeated life struggles
+                {% elif num == 8 %}88: Stubborn, self-taught<br>888: Seeks luxury, peaks after 40<br>8888+: Life transformation
+                {% elif num == 9 %}99: Intelligent, critical<br>999: Caring, gets disappointed<br>9999+: Highly capable, detached
+                {% endif %}
+            </td>
+            <td>
+                {% if num == 1 %}Balanced emotions, introspection, misunderstood, restless
+                {% elif num == 2 %}Sensitive, moody, emotional imbalance
+                {% elif num == 3 %}Imagination-driven, impractical
+                {% elif num == 4 %}Hardworking, physical tasks over mental
+                {% elif num == 5 %}Excited, speaks without thinking
+                {% elif num == 6 %}Mental stress, low confidence
+                {% elif num == 7 %}Mysterious, calm, emotionally wounded
+                {% elif num == 8 %}Goal-driven, indulgent, can go extreme
+                {% elif num == 9 %}Brilliant but disconnected
+                {% endif %}
+            </td>
+            <td>
+                {% if num == 1 %}
+                    ✅ Crystals: Clear Quartz, Sunstone, Tiger’s Eye<br>
+                    ✅ Rudraksha: 1, 5, 12 Mukhi<br>
+                    ✅ Donate: Wheat, copper, jaggery on Sunday<br>
+                    ❌ Avoid: Red & white clothing<br>
+                    💡 Meditate, use copper coin in flowing water
+                {% elif num == 2 %}
+                    ✅ Crystals: Moonstone, Rose Quartz<br>
+                    ✅ Rudraksha: 2, 6 Mukhi, Gauri Shankar<br>
+                    ✅ Donate: White sweets, milk, silver on Monday<br>
+                    ❌ Avoid: White clothing<br>
+                    💡 Pair objects, visit Shiva temple
+                {% elif num == 3 %}
+                    ✅ Crystals: Citrine, Yellow Jasper<br>
+                    ✅ Rudraksha: 3, 5, 14, 16, 19 Mukhi<br>
+                    ✅ Donate: Yellow items on Thursday<br>
+                    ❌ Avoid: Yellow clothing<br>
+                    💡 Pursue art, vibrant colors
+                {% elif num == 4 %}
+                    ✅ Crystals: Black Tourmaline, Hematite<br>
+                    ✅ Rudraksha: 4, 7, 9 Mukhi<br>
+                    ✅ Donate: Black sesame, oil on Saturday<br>
+                    ❌ Avoid: Black or blue clothing<br>
+                    💡 Declutter, follow routine
+                {% elif num == 5 %}
+                    ✅ Crystals: Amazonite, Aquamarine<br>
+                    ✅ Rudraksha: 8, 12 Mukhi<br>
+                    ✅ Donate: Green gram, ghee on Wednesday<br>
+                    ❌ Avoid: Green clothing<br>
+                    💡 Be grounded, feed cows
+                {% elif num == 6 %}
+                    ✅ Crystals: Rose Quartz, Aventurine<br>
+                    ✅ Rudraksha: 7, 10 Mukhi<br>
+                    ✅ Donate: Sugar, milk, silver on Friday<br>
+                    ❌ Avoid: White clothing<br>
+                    💡 Family time, gratitude
+                {% elif num == 7 %}
+                    ✅ Crystals: Amethyst, Selenite<br>
+                    ✅ Rudraksha: 16 Mukhi<br>
+                    ✅ Donate: Sesame, wool, flag on Tuesday<br>
+                    ❌ Avoid: Green clothing<br>
+                    💡 Meditation, spiritual space
+                {% elif num == 8 %}
+                    ✅ Crystals: Pyrite, Citrine, Smoky Quartz<br>
+                    ✅ Rudraksha: 17 Mukhi<br>
+                    ✅ Donate: Mustard oil, iron, black gram on Saturday<br>
+                    ❌ Avoid: Black clothing<br>
+                    💡 Define purpose, show ambition
+                {% elif num == 9 %}
+                    ✅ Crystals: Charoite, Sugilite<br>
+                    ✅ Rudraksha: 11 Mukhi<br>
+                    ✅ Donate: Red items, jaggery, copper on Tuesday<br>
+                    ❌ Avoid: Red clothing<br>
+                    💡 Charity, greenery, social cause
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">No repetitive numbers</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+                {% comment %} End of Repetitive Numbers Table {% endcomment %}
+
+                {% comment %} Start of Planes {% endcomment %}
+                
+                <h4 class="mt-4">Complete / Incomplete Planes in your Numeroscope / Grid</h4>
+<table class="table table-bordered table-striped table-info text-center">
+    <thead>
+        <tr>
+            <th>Plane</th>
+            <th>Numbers Involved</th>
+            <th>Name</th>
+            <th>Represents</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr class="{% if '4' in result.loshu_grid.0|join:'.' and '9' in result.loshu_grid.0|join:'.' and '2' in result.loshu_grid.0|join:'.' %}table-success{% else %}table-warning{% endif %}">
+    <td>Top Row</td>
+    <td>4 - 9 - 2</td>
+    <td>Mental / Thought Plane</td>
+    <td>Intelligence, mental ability, planning, ideas</td>
+    <td>
+        {% if '4' in result.loshu_grid.0|join:'.' and '9' in result.loshu_grid.0|join:'.' and '2' in result.loshu_grid.0|join:'.' %}
+            <strong class="text-primary">Complete</strong>: Clear thinking, logical mind, good planner
+        {% else %}
+            <strong>Incomplete</strong>: Indecisive, confused, poor focus <strong>(Missing: {% if '4' not in result.loshu_grid.0|join:'.' %}4{% endif %}{% if '9' not in result.loshu_grid.0|join:'.' %}9{% endif %}{% if '2' not in result.loshu_grid.0|join:'.' %}2{% endif %})</strong>
+        {% endif %}
+    </td>
+</tr>
+        <tr class="{% if '3' in result.loshu_grid.1|join:'.' and '5' in result.loshu_grid.1|join:'.' and '7' in result.loshu_grid.1|join:'.' %}table-success{% else %}table-warning{% endif %}">
+    <td>Middle Row</td>
+    <td>3 - 5 - 7</td>
+    <td>Emotional Plane</td>
+    <td>Emotions, creativity, passion, sensitivity</td>
+    <td>
+        {% if '3' in result.loshu_grid.1|join:'.' and '5' in result.loshu_grid.1|join:'.' and '7' in result.loshu_grid.1|join:'.' %}
+            <strong class="text-primary">Complete</strong>: Balanced emotions, expressive, compassionate
+        {% else %}
+            <strong>Incomplete</strong>: Emotionally cold, repressed, or unstable <strong>(Missing: {% if '3' not in result.loshu_grid.1|join:'.' %}3{% endif %}{% if '5' not in result.loshu_grid.1|join:'.' %}5{% endif %}{% if '7' not in result.loshu_grid.1|join:'.' %}7{% endif %})</strong>
+        {% endif %}
+    </td>
+</tr>
+        <tr class="{% if '8' in result.loshu_grid.2|join:'.' and '1' in result.loshu_grid.2|join:'.' and '6' in result.loshu_grid.2|join:'.' %}table-success{% else %}table-warning{% endif %}">
+    <td>Bottom Row</td>
+    <td>8 - 1 - 6</td>
+    <td>Practical / Material Plane</td>
+    <td>Practicality, grounding, physical work, execution</td>
+    <td>
+        {% if '8' in result.loshu_grid.2|join:'.' and '1' in result.loshu_grid.2|join:'.' and '6' in result.loshu_grid.2|join:'.' %}
+            <strong class="text-primary">Complete</strong>: Grounded, realistic, action-oriented
+        {% else %}
+            <strong>Incomplete</strong>: Unpractical, daydreamer, lacks real-world focus <strong>(Missing: {% if '8' not in result.loshu_grid.2|join:'.' %}8{% endif %}{% if '1' not in result.loshu_grid.2|join:'.' %}1{% endif %}{% if '6' not in result.loshu_grid.2|join:'.' %}6{% endif %})</strong>
+        {% endif %}
+    </td>
+</tr>
+        <tr class="{% if '4' in result.grid_col0 and '3' in result.grid_col0 and '8' in result.grid_col0 %}table-success{% else %}table-warning{% endif %}">
+            <td>Left Column</td>
+            <td>4 - 3 - 8</td>
+            <td>Will Plane</td>
+            <td>Determination, endurance, persistence</td>
+            <td>
+                {% if '4' in result.grid_col0 and '3' in result.grid_col0 and '8' in result.grid_col0 %}
+                    <strong class="text-primary">Complete</strong>: Strong will, self-discipline, determined
+                {% else %}
+                    <strong>Incomplete</strong>: Lack of focus, weak-willed, poor self-discipline <strong>(Missing: {% if '4' not in result.grid_col0 %}4{% endif %}{% if '3' not in result.grid_col0 %}{% if '4' not in result.grid_col0 %}, {% endif %}3{% endif %}{% if '8' not in result.grid_col0 %}{% if '4' not in result.grid_col0 or '3' not in result.grid_col0 %}, {% endif %}8{% endif %})</strong>
+                {% endif %}
+            </td>
+        </tr>
+        <tr class="{% if '9' in result.grid_col1 and '5' in result.grid_col1 and '1' in result.grid_col1 %}table-success{% else %}table-warning{% endif %}">
+            <td>Middle Column</td>
+            <td>9 - 5 - 1</td>
+            <td>Intellectual Plane</td>
+            <td>Intellect, learning ability, memory</td>
+            <td>
+                {% if '9' in result.grid_col1 and '5' in result.grid_col1 and '1' in result.grid_col1 %}
+                    <strong class="text-primary">Complete</strong>: Sharp intellect, analytical, quick learner
+                {% else %}
+                    <strong>Incomplete</strong>: Poor memory, slow learning, easily distracted <strong>(Missing: {% if '9' not in result.grid_col1 %}9{% endif %}{% if '5' not in result.grid_col1 %}5{% endif %}{% if '1' not in result.grid_col1 %}1{% endif %})</strong>
+                {% endif %}
+            </td>
+        </tr>
+        <tr class="{% if '2' in result.grid_col2 and '7' in result.grid_col2 and '6' in result.grid_col2 %}table-success{% else %}table-warning{% endif %}">
+            <td>Right Column</td>
+            <td>2 - 7 - 6</td>
+            <td>Action Plane</td>
+            <td>Actions, mobility, initiative</td>
+            <td>
+                {% if '2' in result.grid_col2 and '7' in result.grid_col2 and '6' in result.grid_col2 %}
+                    <strong class="text-primary">Complete</strong>: Active, good executor, achieves goals
+                {% else %}
+                    <strong>Incomplete</strong>: Procrastination, lack of initiative, avoids responsibilities <strong>(Missing: {% if '2' not in result.grid_col2 %}2{% endif %}{% if '7' not in result.grid_col2 %}{% if '2' not in result.grid_col2 %}, {% endif %}7{% endif %}{% if '6' not in result.grid_col2 %}{% if '2' not in result.grid_col2 or '7' not in result.grid_col2 %}, {% endif %}6{% endif %})</strong>
+                {% endif %}
+            </td>
+        </tr>
+        <tr class="{% if '4' in result.loshu_grid.0.0|join:'.' and '5' in result.loshu_grid.1.1|join:'.' and '6' in result.loshu_grid.2.2|join:'.' %}table-success{% else %}table-warning{% endif %}">
+            <td>Diagonal 1</td>
+            <td>4 - 5 - 6</td>
+            <td>Stability (Balance)</td>
+            <td>Overall life balance, integration</td>
+            <td>
+                {% if '4' in result.loshu_grid.0.0|join:'.' and '5' in result.loshu_grid.1.1|join:'.' and '6' in result.loshu_grid.2.2|join:'.' %}
+                    <strong class="text-primary">Complete</strong>: Balanced life, manages all areas well
+                {% else %}
+                    <strong>Incomplete</strong>: Imbalance in life, swings between extremes <strong>(Missing: {% if '4' not in result.loshu_grid.0.0|join:'.' %}4{% endif %}{% if '5' not in result.loshu_grid.1.1|join:'.' %}{% if '4' not in result.loshu_grid.0.0|join:'.' %}, {% endif %}5{% endif %}{% if '6' not in result.loshu_grid.2.2|join:'.' %}{% if '4' not in result.loshu_grid.0.0|join:'.' or '5' not in result.loshu_grid.1.1|join:'.' %}, {% endif %}6{% endif %})</strong>
+                {% endif %}
+            </td>
+        </tr>
+        <tr class="{% if '8' in result.loshu_grid.2.0|join:'.' and '5' in result.loshu_grid.1.1|join:'.' and '2' in result.loshu_grid.0.2|join:'.' %}table-success{% else %}table-warning{% endif %}">
+            <td>Diagonal 2</td>
+            <td>2 - 5 - 8</td>
+            <td>Spiritual / Energy Plane</td>
+            <td>Spiritual connection, inner strength, energy flow</td>
+            <td>
+                {% if '8' in result.loshu_grid.2.0|join:'.' and '5' in result.loshu_grid.1.1|join:'.' and '2' in result.loshu_grid.0.2|join:'.' %}
+                    <strong class="text-primary">Complete</strong>: Spiritually aligned, resilient, high inner strength
+                {% else %}
+                    <strong>Incomplete</strong>: Low energy, spiritual disconnection, inner confusion <strong>(Missing: {% if '8' not in result.loshu_grid.2.0|join:'.' %}8{% endif %}{% if '5' not in result.loshu_grid.1.1|join:'.' %}{% if '8' not in result.loshu_grid.2.0|join:'.' %}, {% endif %}5{% endif %}{% if '2' not in result.loshu_grid.0.2|join:'.' %}{% if '8' not in result.loshu_grid.2.0|join:'.' or '5' not in result.loshu_grid.1.1|join:'.' %}, {% endif %}2{% endif %})</strong>
+                {% endif %}
+            </td>
+        </tr>
+    </tbody>
+</table>
+                {% comment %} End of Planes {% endcomment %}
+                <a href="{% url 'index' %}" class="btn btn-primary mt-4 p-4">Calculate Another</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

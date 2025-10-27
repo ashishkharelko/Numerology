@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Saved Numeroscopes{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="text-center mb-4">Your Saved Numeroscopes</h2>
+    {% if numeroscopes %}
+        <div class="row row-cols-1 row-cols-md-4 g-4">
+            {% for numeroscope in numeroscopes %}
+                <div class="col">
+                    <a href="{% url 'view_numeroscope' numeroscope.id %}" class="text-decoration-none">
+                        <div class="card shadow h-100 hover-card">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">{{ numeroscope.name|default:"No Name Provided" }}</h5>
+                            </div>
+                            <div class="card-body">
+                                {% comment %} <p class="card-text"><strong>Username:</strong> {{ numeroscope.username }}</p> {% endcomment %}
+                                <p class="card-text"><strong>Date of Birth:</strong> {{ numeroscope.dob|date:"d-m-Y" }}</p>
+                                <p class="card-text"><strong>Gender:</strong> {{ numeroscope.gender|default:"Not Specified" }}</p>
+                                <p class="card-text"><strong>Mobile:</strong> {{ numeroscope.mobile|default:"Not Provided" }}</p>
+                                {% comment %} <p class="card-text"><strong>Saved On:</strong> {{ numeroscope.created_at|date:"d-m-Y H:i" }}</p> {% endcomment %}
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center">
+            No saved numeroscopes found.
+        </div>
+    {% endif %}
+    <div class="text-center mt-4">
+        <a href="{% url 'index' %}" class="btn btn-primary">New Numeroscope</a>
+    </div>
+</div>
+
+<style>
+    .hover-card:hover {
+        transform: translateY(-5px);
+        transition: transform 0.2s;
+        box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        cursor: pointer;
+    }
+</style>
+{% endblock %}

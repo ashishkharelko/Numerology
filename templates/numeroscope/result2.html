@@ -1,0 +1,556 @@
+{% extends 'base.html' %}
+{% load custom_tags %}
+{% load static %}
+
+{% block title %}Numerology Results{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h3 class="mb-0">Numerology Results for {{ result.name }}</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6" style="font-size: 1.4em;">
+                        <h2 class="text-primary">Personal Details</h2>
+                        <p><strong>Name    : &nbsp;&nbsp;</strong> <span class="fw-bold text-primary">{{ result.name }}</span></p>
+                        <p><strong>Date of Birth    : &nbsp;&nbsp;</strong> <span class="fw-bold text-primary">{{ result.dob }}</span></p>
+                        <p><strong>Gender    : &nbsp;&nbsp;</strong> <span class="fw-bold text-primary">{{ result.gender }}</span></p>
+                    </div>
+                    <div class="col-md-6" style="font-size: 1.4em;">
+                        <h2 class="text-success">Numerology Numbers</h2>
+                        <p>
+                            <strong>Personality / Primary / Driver Number / मूलांक   : &nbsp;&nbsp;</strong>
+                            <span class="fw-bold text-success">{{ result.primary_number }}</span>
+                            {% if not result.primary_in_grid %}
+                                <span class="text-danger fw-bold">(Not shown/added in grid)</span>
+                            {% endif %}
+                        </p>
+                        <p><strong>Destiny / Secondary / Conductor Number / भाग्यांक   : &nbsp;&nbsp;</strong> <span class="fw-bold text-success">{{ result.secondary_number }}</span></p>
+                        <p><strong>Name Number   : &nbsp;&nbsp;</strong> <span class="fw-bold text-success">{{ result.destiny_number }}</span></p>
+                        <p><strong>Kua Number   : &nbsp;&nbsp;</strong> <span class="fw-bold text-success">{{ result.kua_number }}</span></p>
+                    </div>
+                </div>
+                
+                <h4 class="mt-4">Lo Shu Grid</h4>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="text-center text-primary">Reference Grid with Name of Planes and Element of Numbers</h5>
+                        <table class="table table-bordered text-center table-secondary" style="width: 100%; margin: 0 auto; border-width:5px; border-style:dotted; border-color:blue;">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th class="text-danger">Thought</th>
+                                    <th class="text-primary">Will</th>
+                                    <th class="text-success">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="fw-bold text-danger">Intelligence</td>
+                                    <td>4 <br> Wood</td>
+                                    <td>9 <br>Fire</td>
+                                    <td>2 <br>Earth</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-primary">Emotional</td>
+                                    <td>3 <br> Wood</td>
+                                    <td>5 <br>Earth</td>
+                                    <td>7 <br>Metal (Silver)</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-success">Practical</td>
+                                    <td>8 <br>Earth</td>
+                                    <td>1 <br>Water</td>
+                                    <td>6 <br>Metal (Gold)</td>
+                                </tr>
+                                <tr class="table-success">
+                                    <td>Lottery-1</td>
+                                    <td colspan="3">4-5-6</td>
+                                </tr>
+                                <tr class="table-warning">
+                                    <td>Lottery-2</td>
+                                    <td colspan="3">8-5-2</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="text-center text-danger fw-bold">Your Grid</h5>
+                        <table class=" table table-bordered text-center table-warning" style="width: 350px; height: 350px; margin: 0 auto; border-width:5px; border-style:dashed; border-color:red;">
+                            <tr >
+                                <td class="text-center align-middle" style="font-size: 1.5em; font-weight: bold;">
+                                    {% with cell=result.loshu_grid.0.0 %}
+                                        {% if cell %}
+                                            {% with has_primary=result.primary_in_grid|yesno:"True,False" has_secondary=cell|has_number:result.secondary_number has_kua=cell|has_number:result.kua_number %}
+                                                {% if has_primary == "True" and cell|has_number:result.primary_number %}
+                                                    <sup class="text-danger fw-bold">(P)</sup>
+                                                {% endif %}
+                                                {% if has_secondary %}
+                                                    <sup class="text-primary fw-bold">(S)</sup>
+                                                {% endif %}
+                                                {% if has_kua %}
+                                                    <sup class="text-success fw-bold">(K)</sup>
+                                                {% endif %}
+                                                {{ cell|add_spaces }}
+                                            {% endwith %}
+                                        {% else %}
+                                            {{ cell|add_spaces }}
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td class="text-center align-middle" style="font-size: 1.5em; font-weight: bold;">
+                                    {% with cell=result.loshu_grid.0.1 %}
+                                        {% if cell %}
+                                            {% with has_primary=result.primary_in_grid|yesno:"True,False" has_secondary=cell|has_number:result.secondary_number has_kua=cell|has_number:result.kua_number %}
+                                                {% if has_primary == "True" and cell|has_number:result.primary_number %}
+                                                    <sup class="text-danger fw-bold">(P)</sup>
+                                                {% endif %}
+                                                {% if has_secondary %}
+                                                    <sup class="text-primary fw-bold">(S)</sup>
+                                                {% endif %}
+                                                {% if has_kua %}
+                                                    <sup class="text-success fw-bold">(K)</sup>
+                                                {% endif %}
+                                                {{ cell|add_spaces }}
+                                            {% endwith %}
+                                        {% else %}
+                                            {{ cell|add_spaces }}
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td class="text-center align-middle" style="font-size: 1.5em; font-weight: bold;">
+                                    {% with cell=result.loshu_grid.0.2 %}
+                                        {% if cell %}
+                                            {% with has_primary=result.primary_in_grid|yesno:"True,False" has_secondary=cell|has_number:result.secondary_number has_kua=cell|has_number:result.kua_number %}
+                                                {% if has_primary == "True" and cell|has_number:result.primary_number %}
+                                                    <sup class="text-danger fw-bold">(P)</sup>
+                                                {% endif %}
+                                                {% if has_secondary %}
+                                                    <sup class="text-primary fw-bold">(S)</sup>
+                                                {% endif %}
+                                                {% if has_kua %}
+                                                    <sup class="text-success fw-bold">(K)</sup>
+                                                {% endif %}
+                                                {{ cell|add_spaces }}
+                                            {% endwith %}
+                                        {% else %}
+                                            {{ cell|add_spaces }}
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center align-middle" style="font-size: 1.5em; font-weight: bold;">
+                                    {% with cell=result.loshu_grid.1.0 %}
+                                        {% if cell %}
+                                            {% with has_primary=result.primary_in_grid|yesno:"True,False" has_secondary=cell|has_number:result.secondary_number has_kua=cell|has_number:result.kua_number %}
+                                                {% if has_primary == "True" and cell|has_number:result.primary_number %}
+                                                    <sup class="text-danger fw-bold">(P)</sup>
+                                                {% endif %}
+                                                {% if has_secondary %}
+                                                    <sup class="text-primary fw-bold">(S)</sup>
+                                                {% endif %}
+                                                {% if has_kua %}
+                                                    <sup class="text-success fw-bold">(K)</sup>
+                                                {% endif %}
+                                                {{ cell|add_spaces }}
+                                            {% endwith %}
+                                        {% else %}
+                                            {{ cell|add_spaces }}
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td class="text-center align-middle" style="font-size: 1.5em; font-weight: bold;">
+                                    {% with cell=result.loshu_grid.1.1 %}
+                                        {% if cell %}
+                                            {% with has_primary=result.primary_in_grid|yesno:"True,False" has_secondary=cell|has_number:result.secondary_number has_kua=cell|has_number:result.kua_number %}
+                                                {% if has_primary == "True" and cell|has_number:result.primary_number %}
+                                                    <sup class="text-danger fw-bold">(P)</sup>
+                                                {% endif %}
+                                                {% if has_secondary %}
+                                                    <sup class="text-primary fw-bold">(S)</sup>
+                                                {% endif %}
+                                                {% if has_kua %}
+                                                    <sup class="text-success fw-bold">(K)</sup>
+                                                {% endif %}
+                                                {{ cell|add_spaces }}
+                                            {% endwith %}
+                                        {% else %}
+                                            {{ cell|add_spaces }}
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td class="text-center align-middle" style="font-size: 1.5em; font-weight: bold;">
+                                    {% with cell=result.loshu_grid.1.2 %}
+                                        {% if cell %}
+                                            {% with has_primary=result.primary_in_grid|yesno:"True,False" has_secondary=cell|has_number:result.secondary_number has_kua=cell|has_number:result.kua_number %}
+                                                {% if has_primary == "True" and cell|has_number:result.primary_number %}
+                                                    <sup class="text-danger fw-bold">(P)</sup>
+                                                {% endif %}
+                                                {% if has_secondary %}
+                                                    <sup class="text-primary fw-bold">(S)</sup>
+                                                {% endif %}
+                                                {% if has_kua %}
+                                                    <sup class="text-success fw-bold">(K)</sup>
+                                                {% endif %}
+                                                {{ cell|add_spaces }}
+                                            {% endwith %}
+                                        {% else %}
+                                            {{ cell|add_spaces }}
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center align-middle" style="font-size: 1.5em; font-weight: bold;">
+                                    {% with cell=result.loshu_grid.2.0 %}
+                                        {% if cell %}
+                                            {% with has_primary=result.primary_in_grid|yesno:"True,False" has_secondary=cell|has_number:result.secondary_number has_kua=cell|has_number:result.kua_number %}
+                                                {% if has_primary == "True" and cell|has_number:result.primary_number %}
+                                                    <sup class="text-danger fw-bold">(P)</sup>
+                                                {% endif %}
+                                                {% if has_secondary %}
+                                                    <sup class="text-primary fw-bold">(S)</sup>
+                                                {% endif %}
+                                                {% if has_kua %}
+                                                    <sup class="text-success fw-bold">(K)</sup>
+                                                {% endif %}
+                                                {{ cell|add_spaces }}
+                                            {% endwith %}
+                                        {% else %}
+                                            {{ cell|add_spaces }}
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td class="text-center align-middle" style="font-size: 1.5em; font-weight: bold;">
+                                    {% with cell=result.loshu_grid.2.1 %}
+                                        {% if cell %}
+                                            {% with has_primary=result.primary_in_grid|yesno:"True,False" has_secondary=cell|has_number:result.secondary_number has_kua=cell|has_number:result.kua_number %}
+                                                {% if has_primary == "True" and cell|has_number:result.primary_number %}
+                                                    <sup class="text-danger fw-bold">(P)</sup>
+                                                {% endif %}
+                                                {% if has_secondary %}
+                                                    <sup class="text-primary fw-bold">(S)</sup>
+                                                {% endif %}
+                                                {% if has_kua %}
+                                                    <sup class="text-success fw-bold">(K)</sup>
+                                                {% endif %}
+                                                {{ cell|add_spaces }}
+                                            {% endwith %}
+                                        {% else %}
+                                            {{ cell|add_spaces }}
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td class="text-center align-middle" style="font-size: 1.5em;">
+                                    {% with cell=result.loshu_grid.2.2 %}
+                                        {% if cell %}
+                                            {% with has_primary=result.primary_in_grid|yesno:"True,False" has_secondary=cell|has_number:result.secondary_number has_kua=cell|has_number:result.kua_number %}
+                                                {% if has_primary == "True" and cell|has_number:result.primary_number %}
+                                                    <sup class="text-danger fw-bold">(P)</sup>
+                                                {% endif %}
+                                                {% if has_secondary %}
+                                                    <sup class="text-primary fw-bold">(S)</sup>
+                                                {% endif %}
+                                                {% if has_kua %}
+                                                    <sup class="text-success fw-bold">(K)</sup>
+                                                {% endif %}
+                                                {{ cell|add_spaces }}
+                                            {% endwith %}
+                                        {% else %}
+                                            {{ cell|add_spaces }}
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Calculations Section -->
+                <h4 class="mt-4 text-center text-success">Numerology Calculations</h4>
+                <h5>Primary Number Calculation</h5>
+                <table class="table table-bordered table-striped table-success">
+                    <thead>
+                        <tr>
+                            <th>Step</th>
+                            <th>Description</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for step in result.primary_steps %}
+                        <tr>
+                            <td>{{ step.step }}</td>
+                            <td>{{ step.description }}</td>
+                            <td>{{ step.result|default:"" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3">No calculation steps available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <h5>Secondary Number Calculation</h5>
+                <table class="table table-bordered table-striped table-danger">
+                    <thead>
+                        <tr>
+                            <th>Step</th>
+                            <th>Description</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for step in result.secondary_steps %}
+                        <tr>
+                            <td>{{ step.step }}</td>
+                            <td>{{ step.description }}</td>
+                            <td>{{ step.result|default:"" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3">No calculation steps available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <h5>Kua Number Calculation</h5>
+                <table class="table table-bordered table-striped table-warning">
+                    <thead>
+                        <tr>
+                            <th>Step</th>
+                            <th>Description</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for step in result.kua_steps %}
+                        <tr>
+                            <td>{{ step.step }}</td>
+                            <td>{{ step.description }}</td>
+                            <td>{{ step.result|default:"" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3">No calculation steps available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <h5>Name Number Calculation</h5>
+                <table class="table table-bordered table-striped table-primary">
+                    <thead>
+                        <tr>
+                            <th>Step</th>
+                            <th>Description</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for step in result.destiny_steps %}
+                        <tr>
+                            <td>{{ step.step }}</td>
+                            <td>{{ step.description }}</td>
+                            <td>{{ step.result|default:"" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3">No calculation steps available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                
+                <h4 class="mt-4">Lo Shu Planes Analysis</h4>
+                <div class="row">
+                    <div class="col-md-5">
+                        <h5>Missing Numbers</h5>
+                        <table class="table table-bordered table-warning text-center table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Number</th>
+                                    <th>Element</th>
+                                    <th>Impact</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for num in result.missing_numbers %}
+                                <tr>
+                                    <td>{{ num }}</td>
+                                    <td>
+                                        {% if num == 1 %}Water
+                                        {% elif num == 2 or num == 5 or num == 8 %}Earth
+                                        {% elif num == 3 or num == 4 %}Wood
+                                        {% elif num == 6 or num == 7 %}Metal
+                                        {% elif num == 9 %}Fire
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if num == 1 %}Lack of intuition, communication issues
+                                        {% elif num == 2 %}Difficulty in relationships
+                                        {% elif num == 3 %}Lack of creativity
+                                        {% elif num == 4 %}Poor planning skills
+                                        {% elif num == 5 %}Stability problems
+                                        {% elif num == 6 %}Financial challenges
+                                        {% elif num == 7 %}Social difficulties
+                                        {% elif num == 8 %}Career obstacles
+                                        {% elif num == 9 %}Lack of passion
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3">No missing numbers</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-4">
+                        <h5>Repetitive Numbers</h5>
+                        <table class="table table-bordered table-striped table-success table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Number</th>
+                                    <th>Count</th>
+                                    <th>Significance</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-center">
+                                {% for num, count in result.repetitive_numbers.items %}
+                                <tr class="{% if count > 2 %}table-danger{% else %}table-warning{% endif %}">
+                                    <td>{{ num }}</td>
+                                    <td>{{ count }}</td>
+                                    <td>
+                                        {% if num == 1 %}Strong leadership
+                                        {% elif num == 2 %}Diplomatic nature
+                                        {% elif num == 3 %}Creative abilities
+                                        {% elif num == 4 %}Organizational skills
+                                        {% elif num == 5 %}Adaptability
+                                        {% elif num == 6 %}Responsibility
+                                        {% elif num == 7 %}Analytical mind
+                                        {% elif num == 8 %}Business acumen
+                                        {% elif num == 9 %}Humanitarian traits
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3">No repetitive numbers</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-3">
+                        <h5>Supporting Numbers</h5>
+                        <table class="table table-bordered table-striped table-success table-hover text-center">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>Missing</th>
+                                    <th>Supporting</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>9</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>5, 7</td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>5, 7</td>
+                                </tr>
+                                <tr>
+                                    <td>4</td>
+                                    <td>8</td>
+                                </tr>
+                                <tr>
+                                    <td>5</td>
+                                    <td>None</td>
+                                </tr>
+                                <tr>
+                                    <td>6</td>
+                                    <td>5</td>
+                                </tr>
+                                <tr>
+                                    <td>7</td>
+                                    <td>2, 3, 5</td>
+                                </tr>
+                                <tr>
+                                    <td>8</td>
+                                    <td>4</td>
+                                </tr>
+                                <tr>
+                                    <td>9</td>
+                                    <td>1</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <h4>Planes Status</h4>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <h5>Horizontal Planes</h5>
+                                <ul class="list-group">
+                                    <li class="list-group-item {% if '4' in result.loshu_grid.0|join:'.' and '9' in result.loshu_grid.0|join:'.' and '2' in result.loshu_grid.0|join:'.' %}list-group-item-success{% else %}list-group-item-warning{% endif %}">
+                                        <strong>Intelligence Plane (4-9-2) : </strong> {% if '4' in result.loshu_grid.0|join:'.' and '9' in result.loshu_grid.0|join:'.' and '2' in result.loshu_grid.0|join:'.' %}Complete{% else %}Incomplete (Missing: {% if '4' not in result.loshu_grid.0|join:'.' %}4{% endif %}{% if '9' not in result.loshu_grid.0|join:'.' %}9{% endif %}{% if '2' not in result.loshu_grid.0|join:'.' %}2{% endif %}){% endif %}
+                                    </li>
+                                    <li class="list-group-item {% if '3' in result.loshu_grid.1|join:'.' and '5' in result.loshu_grid.1|join:'.' and '7' in result.loshu_grid.1|join:'.' %}list-group-item-success{% else %}list-group-item-warning{% endif %}">
+                                        <strong>Emotional Plane (3-5-7) : </strong> {% if '3' in result.loshu_grid.1|join:'.' and '5' in result.loshu_grid.1|join:'.' and '7' in result.loshu_grid.1|join:'.' %}Complete{% else %}Incomplete (Missing: {% if '3' not in result.loshu_grid.1|join:'.' %}3{% endif %}{% if '5' not in result.loshu_grid.1|join:'.' %}5{% endif %}{% if '7' not in result.loshu_grid.1|join:'.' %}7{% endif %}){% endif %}
+                                    </li>
+                                    <li class="list-group-item {% if '8' in result.loshu_grid.2|join:'.' and '1' in result.loshu_grid.2|join:'.' and '6' in result.loshu_grid.2|join:'.' %}list-group-item-success{% else %}list-group-item-warning{% endif %}">
+                                        <strong>Practical Plane (8-1-6) : </strong> {% if '8' in result.loshu_grid.2|join:'.' and '1' in result.loshu_grid.2|join:'.' and '6' in result.loshu_grid.2|join:'.' %}Complete{% else %}Incomplete (Missing: {% if '8' not in result.loshu_grid.2|join:'.' %}8{% endif %}{% if '1' not in result.loshu_grid.2|join:'.' %}1{% endif %}{% if '6' not in result.loshu_grid.2|join:'.' %}6{% endif %}){% endif %}
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-md-4">
+                                <h5>Vertical Planes</h5>
+                                <ul class="list-group">
+                                    <li class="list-group-item {% if '4' in result.grid_col0 and '3' in result.grid_col0 and '8' in result.grid_col0 %}list-group-item-success{% else %}list-group-item-warning{% endif %}">
+                                        <strong>Thought Plane (4-3-8) : </strong> {% if '4' in result.grid_col0 and '3' in result.grid_col0 and '8' in result.grid_col0 %}Complete{% else %}Incomplete (Missing: {% if '4' not in result.grid_col0 %}4{% endif %}{% if '3' not in result.grid_col0 %}3{% endif %}{% if '8' not in result.grid_col0 %}8{% endif %}){% endif %}
+                                    </li>
+                                    <li class="list-group-item {% if '9' in result.grid_col1 and '5' in result.grid_col1 and '1' in result.grid_col1 %}list-group-item-success{% else %}list-group-item-warning{% endif %}">
+                                        <strong>Will Plane (9-5-1) : </strong>{% if '9' in result.grid_col1 and '5' in result.grid_col1 and '1' in result.grid_col1 %}Complete{% else %}Incomplete (Missing: {% if '9' not in result.grid_col1 %}9{% endif %}{% if '5' not in result.grid_col1 %}5{% endif %}{% if '1' not in result.grid_col1 %}1{% endif %}){% endif %}
+                                    </li>
+                                    <li class="list-group-item {% if '2' in result.grid_col2 and '7' in result.grid_col2 and '6' in result.grid_col2 %}list-group-item-success{% else %}list-group-item-warning{% endif %}">
+                                        <strong>Action Plane (2-7-6) : </strong> {% if '2' in result.grid_col2 and '7' in result.grid_col2 and '6' in result.grid_col2 %}Complete{% else %}Incomplete (Missing: {% if '2' not in result.grid_col2 %}2{% endif %}{% if '7' not in result.grid_col2 %}7{% endif %}{% if '6' not in result.grid_col2 %}6{% endif %}){% endif %}
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-md-4">
+                                <h5>Diagonal Planes</h5>
+                                <ul class="list-group">
+                                    <li class="list-group-item {% if '4' in result.loshu_grid.0.0 and '5' in result.loshu_grid.1.1 and '6' in result.loshu_grid.2.2 %}list-group-item-success{% else %}list-group-item-warning{% endif %}">
+                                        <strong>Lottery-1 (4-5-6) : </strong>{% if '4' in result.loshu_grid.0.0 and '5' in result.loshu_grid.1.1 and '6' in result.loshu_grid.2.2 %}Complete{% else %}Incomplete (Missing: {% if '4' not in result.loshu_grid.0.0 %}4{% endif %}{% if '5' not in result.loshu_grid.1.1 %}5{% endif %}{% if '6' not in result.loshu_grid.2.2 %}6{% endif %}){% endif %}
+                                    </li>
+                                    <li class="list-group-item {% if '8' in result.loshu_grid.2.0 and '5' in result.loshu_grid.1.1 and '2' in result.loshu_grid.0.2 %}list-group-item-success{% else %}list-group-item-warning{% endif %}">
+                                        <strong>Lottery-2 (8-5-2) : </strong>{% if '8' in result.loshu_grid.2.0 and '5' in result.loshu_grid.1.1 and '2' in result.loshu_grid.0.2 %}Complete{% else %}Incomplete (Missing: {% if '8' not in result.loshu_grid.2.0 %}8{% endif %}{% if '5' not in result.loshu_grid.1.1 %}5{% endif %}{% if '2' not in result.loshu_grid.0.2 %}2{% endif %}){% endif %}
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="{% url 'index' %}" class="btn btn-primary mt-4">Calculate Again</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
